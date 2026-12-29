@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jNca68ltWHFBUxJtD66n63cYb/zCmFIGfL7KYPeO8wM=' 'sha256-/+wEQ24p1UXpqDfUlE7gmuTg8IeJmNYrxb47CK6aQ7g=' 'sha256-eQIj9gJyqlebGIF/8rVPEGkcL6wB5zV1AyxeLFe+9js=' 'sha256-9uFBMIhmnA3uu6PLOcxgMVtUn6QVeY4/fG4dcIcDNgw='; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>幕序 · 小剧场的排演夜</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#33232d;--muted:#69565c;--wine:#842940;--forest:#206250;--rule:#e1d5c5;--paper:#fffcf5;--serif:"Noto Serif SC",STSong,SimSun,serif}
+body{background:#f3ebde;color:var(--ink);margin:0;font:1rem/1.55 system-ui,"Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}button{font:inherit;font-size:.94rem;border:1px solid #cdbda9;border-radius:8px;cursor:pointer;color:var(--ink);background:var(--paper);padding:8px 14px;overflow-wrap:anywhere}
+button:hover:not(:disabled){background:#f5ebd9;border-color:#ac826c}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #0d65c0;outline-offset:3px}
+button.link,button.bare{color:var(--wine);font-size:.9rem;padding:5px 8px;border-color:transparent;background:transparent}
+button.strong,#showList{color:white;background:var(--wine);border-color:transparent}
+button.strong:hover:not(:disabled),#showList:hover:not(:disabled){background:#591931}
+button.soft{color:var(--wine);background:#ffefda;border-color:#dfbc96}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand b{font-family:var(--serif);font-weight:700}
+h1{font-size:clamp(1.8rem,3.5vw,2.35rem);letter-spacing:.08em;line-height:1.4}h2{font-size:1.37rem}
+.wrap{width:min(94%,1090px);margin:auto}
+.between,.line,.brand,nav,.tools,#tickets,.slot,#clear{display:flex;align-items:center;gap:10px}.between,#clear{justify-content:space-between}.between,.line,#clear,.tools{flex-wrap:wrap}
+header{background:#fff9ef;border-bottom:1px solid #dccab8}
+header .wrap{min-height:70px;padding:10px 0}
+.brand{color:var(--wine)}.brand b{font-size:1.55rem;letter-spacing:.12em}
+.brand span{font-size:.9rem;border-left:1px solid #ddc5ad;padding-left:17px;margin-left:3px;color:var(--muted)}
+nav button{padding:6px 18px}#marquee{position:relative;isolation:isolate;color:#fffae7;border-radius:14px;overflow:hidden;background:#392335;display:grid;place-items:center;margin:20px 0;min-height:175px;text-align:center}
+.set{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.caption{padding:20px 0;width:64%}#actName{color:#ffda96;font-size:.9rem;font-weight:600;letter-spacing:.14em;margin-bottom:6px}
+#tickets{justify-content:center;flex-wrap:wrap;margin-top:13px;gap:8px}
+#tickets button{background:#331f30;color:#fff7e7;min-width:37px;height:32px;font-size:.9rem;line-height:1;border-radius:6px;padding:4px 8px;border-color:#936c67;position:relative}
+#tickets button[aria-current=true]{background:#fbd99e;color:#42182b;border-color:#ffe9be;font-weight:bold}
+#tickets button.done:after{content:"✓";font-size:.73em;margin-left:3px}
+#tickets button:hover{border-color:#fff3e3}#tickets button:focus-visible{outline-color:white}
+#clear{background:#e1efe2;padding:14px 22px;border-radius:10px;color:#17483c;margin-bottom:15px;border:1px solid #b0cbb7}
+#clear h2{font-size:1.18rem}#clear p{margin-top:4px;font-size:.94rem}
+.stage{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:18px;align-items:start}
+.card{background:var(--paper);border-radius:13px;border:1px solid var(--rule);padding:20px 24px;box-shadow:0 4px 3px #67290e04;min-width:0}
+.note,#tip,#lastMove,footer,#fileNote{color:var(--muted);font-size:.92rem;margin-top:5px;overflow-wrap:anywhere}
+#tip.moving{color:var(--wine);font-weight:600}
+#slots{margin:17px 0}.slot{width:100%;text-align:left;min-height:72px;gap:14px;padding:8px 16px 8px 11px;scroll-margin:18px;border:1px solid #dbcbb5;background:#fffefa;border-radius:9px}
+.slot+.slot{margin-top:9px}.slot .place{display:grid;place-items:center;min-width:46px;border-right:1px dashed #ccbaa7;padding-right:10px;font-size:.84rem;color:var(--muted)}
+.slot .place b{font:600 1.55rem/1.1 Georgia,serif;color:var(--wine)}
+.slot svg{width:50px;height:50px;flex-shrink:0}.slot strong{font-size:1.22rem;letter-spacing:.04em}.slot .action{margin-left:auto;font-size:.92rem;color:var(--wine)}
+.slot[aria-pressed=true]{border-color:var(--wine);box-shadow:inset 0 0 0 1px var(--wine);background:#ffefe5}
+.slot.insert{border-style:dashed;border-color:#b17251}.slot.insert .action{font-weight:650}
+.tools{gap:8px;justify-content:space-between}.tools button{flex:1;white-space:nowrap;padding-inline:10px}
+#lastMove{min-height:24px;margin-top:13px}
+#storageWarning{margin-top:14px;padding:10px 14px;background:#f8e1cd;border:1px solid #d1997f;color:#742834;border-radius:7px}
+#advice{padding:12px 14px 7px;background:#fcefcd;border-radius:7px;margin-top:14px}
+#advice p{font-size:.94rem}#advice button{padding-inline:3px;text-decoration:underline;text-underline-offset:3px}
+#conditions{margin-top:15px}
+.clue{position:relative;border-top:1px solid #e7dbc9;padding:14px 5px 14px 4px;scroll-margin-top:14px;outline-offset:1px}
+.clue:last-child{padding-bottom:2px}.clue .line{align-items:baseline;gap:8px;flex-wrap:wrap}
+.clue h3{font:650 1.02rem/1.56 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.badge{border-radius:5px;font-weight:600;display:inline-block;font-size:.81rem;white-space:nowrap;padding:3px 8px;background:#fce4dc;color:#8f2e26}
+.ok .badge{background:#e3f0e7;color:var(--forest)}
+.clue p{font-size:.91rem;color:var(--muted);margin:8px 0;overflow-wrap:anywhere}
+.clue button{font-size:.82rem;margin:2px 6px 0 0;padding:4px 10px;border-radius:20px;color:#683047;border-color:#d8c2b6;background:#fff9ec}
+footer{margin:15px 1px 40px;font-size:.82rem}
+dialog{width:min(94%,580px);max-height:88dvh;border:1px solid #ceb494;border-radius:14px;padding:23px 26px;background:var(--paper);color:var(--ink);box-shadow:0 12px 42px #46231935}
+dialog::backdrop{background:#25152496}
+dialog p{margin:10px 0 14px;color:#53414c;line-height:1.76}dialog h3{color:var(--wine);margin-top:16px;font-size:1.05rem}
+.confirm{display:block;margin:18px 0 10px;padding:12px;background:#fcf0dd;border-radius:8px;font-size:.92rem}
+.confirm input{width:17px;height:17px;vertical-align:middle;accent-color:var(--wine);margin-right:8px}
+.choiceList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.choiceList button{font-size:.88rem;text-align:left;display:flex;justify-content:space-between;gap:5px;align-items:center;padding:9px 11px}
+.choiceList button[aria-current=true]{border:2px solid var(--wine);background:#fce8e4}
+.choiceList small{white-space:nowrap;color:var(--forest)}
+@media(max-width:925px){.card{padding:17px}.stage{gap:12px}.slot{gap:10px;padding-right:12px}.tools button{padding-inline:6px}.slot svg{width:44px;height:44px}}
+@media(max-width:740px){
+ .stage{grid-template-columns:minmax(0,1fr)}.wrap{width:min(94%,610px)}
+ #marquee{min-height:147px;margin:12px 0}.caption{width:80%;padding:16px 0}.set{width:127%;left:-13.5%}
+ #tickets{gap:6px}#tickets button{min-width:34px;padding:5px}.slot{min-height:60px}.slot svg{width:40px;height:40px}
+ .card{padding:14px 16px}#slots{margin:12px 0}.slot+.slot{margin-top:7px}
+ .brand span{display:none}.brand b{font-size:1.33rem}.brand{gap:4px}.brand svg{width:30px}
+ nav{gap:2px}nav button,nav button.bare{padding:5px 8px;font-size:.85rem}
+ header .wrap{min-height:57px;padding:10px 0}h2{font-size:1.23rem}
+ .slot .place{min-width:38px}.slot .place b{font-size:1.28rem}.slot strong{font-size:1.09rem}
+ #lastMove{min-height:0}#lastMove:empty{display:none}dialog{padding:16px}
+}
+@media(max-width:490px){
+ .set{width:143%;left:-21.5%}.caption{width:90%}.choiceList{grid-template-columns:minmax(0,1fr)}
+ .slot{padding:7px 10px;gap:9px}.slot .action{font-size:.83rem}
+ .brand b{font-size:1.14rem}#actName{letter-spacing:.08em}h1{font-size:1.65rem}
+ .lineUp>.between,.book>.between{gap:4px}.tools button{white-space:normal}
+}
+@media(max-width:360px){
+ .slot{gap:6px;padding:7px}.slot svg{width:33px;height:33px}.slot .place{min-width:34px;padding-right:6px}
+ .card{padding:13px 12px}#tickets{gap:4px}#tickets button{min-width:30px}
+}
+@media(forced-colors:active){.set{display:none}.slot[aria-pressed=true],button[aria-current=true]{outline:3px double Highlight}.badge{border:1px solid CanvasText}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+</style>
+
+
+
+
+</head>
+<body>
+<header><div class="wrap between">
+<div class="brand"><svg width="39" height="32" viewBox="0 0 39 32" aria-hidden="true"><path fill="currentColor" d="M1 6h37v6a4 4 0 0 0 0 8v6H1v-6a4 4 0 0 0 0-8Z"/><path fill="#fff4d9" d="m15 8 2 5 6 1-4 4 .5 5-4.5-3-5 3 1-5-4-4 6-1Z"/><path d="M27 8v16" fill="none" stroke="#fff4d9" stroke-dasharray="2 2" stroke-width="2"/></svg><b>幕序</b><span>小剧场的排演夜</span></div>
+<nav><button class="bare" id="help">怎么玩</button><button class="bare" id="progress">保存进度</button><button id="showList">选关</button></nav>
+</div></header>
+<main class="wrap">
+<p id="storageWarning" role="alert" hidden></p>
+<section id="marquee" aria-labelledby="title" tabindex="-1">
+<svg class="set" viewBox="0 0 1100 174" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="depth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#281932"/><stop offset="1" stop-color="#503044"/></linearGradient>
+<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc17e" stop-opacity=".25"/><stop offset="1" stop-color="#fed687" stop-opacity="0"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#591c32"/><stop offset=".3" stop-color="#b6474e"/><stop offset=".48" stop-color="#752138"/><stop offset=".76" stop-color="#982b3e"/><stop offset="1" stop-color="#51172d"/></linearGradient>
+<g id="wing">
+<path fill="url(#cloth)" d="M0 0H247Q157 91 65 95Q114 130 106 178H0Z"/>
+<path d="M174 0Q131 60 58 94M93 0Q100 41 49 96M35 0Q58 65 24 102M50 99Q76 135 69 174M29 105Q50 152 38 174" stroke="#51182d" stroke-opacity=".6" stroke-width="8" fill="none"/>
+<path fill="none" stroke="#e0a763" stroke-width="2.4" d="M0 105 L65 95Q168 83 245 0M65 95Q109 131 106 174"/>
+<path fill="#e6b162" d="M0 97 64 87l4 10L0 107zM54 98l7 1-1 26 6 12H50l5-12z"/>
+</g>
+</defs>
+<path fill="url(#depth)" d="M0 0H1100V174H0z"/>
+<path fill="url(#light)" d="M225 0h66l270 174H288ZM810 0h66L815 174H534Z"/>
+<path stroke="#b48b68" fill="none" opacity=".6" d="M0-60Q235 84 405-2Q550 38 695-2Q862 84 1100-60"/>
+<use href="#wing"/><use href="#wing" transform="translate(1100 0) scale(-1 1)"/>
+<g stroke="#f0be72" opacity=".85" fill="#f0be72">
+<path d="M248 28v27m0 0 3 8 7 2-7 2-3 8-3-8-7-2 7-2z M345 18v64m0 0 2 6 5 1-5 2-2 5-2-5-5-2 5-1z"/>
+<path d="M852 28v27m0 0 3 8 7 2-7 2-3 8-3-8-7-2 7-2z M755 18v64m0 0 2 6 5 1-5 2-2 5-2-5-5-2 5-1z"/>
+</g></svg>
+<div class="caption"><p id="actName"></p><h1 id="title"></h1><div id="tickets" aria-label="本幕各场"></div></div>
+</section>
+<section id="clear" hidden aria-labelledby="cleared">
+<div><h2 id="cleared">好戏开场！</h2><p id="ending"></p></div>
+<div class="line"><button id="nextLevel" class="strong">下一场 →</button></div>
+</section>
+<div class="stage">
+<section class="card lineUp" aria-label="节目顺序">
+<div class="between"><h2>出场顺序</h2><button id="reset" class="link">本场重排</button></div>
+<p id="tip"></p>
+<div id="slots"></div>
+<div class="tools">
+<button id="undo">↶ 撤回</button><button id="redo">↷ 重做</button><button id="hint" class="soft">要个提示</button>
+</div>
+<div id="advice" hidden><p id="adviceText"></p><button id="reveal" aria-describedby="adviceText" class="link">再看落点</button><button id="hideHint" class="link">收起</button></div>
+<div id="lastMove" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
+<section class="card book" aria-label="排演条件">
+<div class="between"><h2>导演手记</h2><button id="find" class="link">下一处待调整 ↓</button></div>
+<p class="note">让每条手记都符合。点节目名，回到它的位置。</p>
+<div id="conditions"></div>
+</section>
+</div>
+<footer class="between"><span id="storage"></span><span>幕序 1.0.0</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="helpTitle">
+<div class="between"><h2 id="helpTitle">排好顺序，就能开场</h2><button data-close>关闭</button></div>
+<p>没有计时，也没有操作次数限制。导演写的每条条件都要满足。第一场试着点「朗读」，再点「第 1 位」。其他节目会依次让开。</p>
+<h3>想挪谁都可以</h3>
+<p>选中节目后，按最终位置落下。再点原位或按 Esc 取消。可以撤回、重做和重排本场。每场保留最近 30 次修改。通关后不会自动换场，已通过的标记会保留。</p>
+<h3>怎样读手记</h3>
+<p>「紧跟」要在后一位且中间没有节目。「相邻」不分前后。「在两者之间」允许中间还有别的节目。「位置对称」表示一个离开头多远，另一个就离结尾多远。两项的位置差相同，不能说其中一项更近。</p>
+<p>暂时打破已经符合的条件也可以。有些题就得先这样走。想要建议时，先看要移动的节目，再按需展开位置，提示不会替你移动。</p>
+<h3>键盘操作</h3>
+<p>用 Tab 和 Shift + Tab 依次移动焦点，用 Enter 或空格操作。焦点在节目上时，可用上、下、Home 或 End 找位置。在手记上按「下一处待调整」可依次寻找没满足的条件，条件下面的节目按钮只负责定位。</p>
+</dialog>
+<dialog id="selector" aria-labelledby="selectTitle">
+<div class="between"><h2 id="selectTitle">今晚的节目单</h2><button data-close>关闭</button></div>
+<p>任选一场，离开时的节目顺序会为你保留。</p>
+<div id="chapters"></div>
+</dialog>
+<dialog id="fileDialog" aria-labelledby="fileTitle">
+<div class="between"><h2 id="fileTitle">排演进度</h2><button data-close>关闭</button></div>
+<p id="saveInfo"></p>
+<p>文件含每一场的顺序、通过标记和撤回记录。换浏览器或移动游戏文件前，下载一份进度并确认已经保存。</p>
+<button class="strong" id="download">下载进度</button>
+<label class="confirm"><input type="checkbox" id="replace">同意整份替换本机当前排演进度</label>
+<button id="restore">打开进度文件</button>
+<input id="file" type="file" hidden accept=".json">
+<p id="fileNote" role="status"></p>
+</dialog>
+<script>
+(function(root){
+  'use strict';
+  const levels=[
+    {"name":"门厅传来笛声","start":"BACD","rules":[["before","A","B"],["next","B","C"],["at","D",4]]},
+    {"name":"双人开场","start":"CDAB","rules":[["before","C","A"],["adj","C","D"],["next","D","B"]]},
+    {"name":"隔席相望","start":"DACB","rules":[["skip","B","D"],["before","B","A"],["apart","B","C"]]},
+    {"name":"帷幕后方","start":"ACBD","rules":[["before","A","B"],["apart","D","A"],["next","C","A"],["before","D","B"]]},
+    {"name":"纸片来信","start":"DCBEA","rules":[["at","B",2],["before","C","A"],["next","E","D"],["skip","C","A"]]},
+    {"name":"失约的手杖","start":"DCEAB","rules":[["next","D","A"],["skip","A","C"],["at","E",3]]},
+    {"name":"灯下长廊","start":"CDEBA","rules":[["adj","A","C"],["before","A","D"],["apart","A","B"],["apart","E","B"],["skip","C","B"]]},
+    {"name":"幕布对折","start":"CEDBA","rules":[["mirror","D","A"],["apart","D","C"],["next","B","E"],["before","D","E"]]},
+    {"name":"钟摆两端","start":"CBAED","rules":[["before","B","E"],["inside","B","A","D"],["adj","E","C"],["next","C","D"]]},
+    {"name":"借来的帽子","start":"ABCED","rules":[["inside","B","E","C"],["inside","C","A","D"],["apart","E","A"],["next","B","A"]]},
+    {"name":"谁在第三位","start":"EABCD","rules":[["before","C","D"],["next","E","A"],["next","A","B"],["at","E",3]]},
+    {"name":"散场再来","start":"ADCBE","rules":[["next","B","E"],["next","E","C"],["at","C",3],["adj","C","D"]]},
+    {"name":"风从台口来","start":"DBFACE","rules":[["next","E","B"],["inside","B","E","C"],["before","F","D"],["next","F","A"],["skip","B","C"]]},
+    {"name":"纸鸢的长线","start":"AEFCBD","rules":[["inside","F","B","A"],["before","C","B"],["next","F","A"],["apart","B","E"],["mirror","B","E"]]},
+    {"name":"听见回声","start":"DECAFB","rules":[["before","C","D"],["inside","C","E","D"],["inside","A","B","C"],["skip","B","E"],["near","B","F","A"]]},
+    {"name":"相邻的座位","start":"CEFABD","rules":[["apart","D","B"],["at","D",1],["inside","C","F","E"],["either","C","F","E"],["mirror","F","A"]]},
+    {"name":"夜航纸船","start":"BEADFC","rules":[["near","C","D","B"],["mirror","E","F"],["either","A","E","B"],["before","A","F"],["inside","D","E","C"],["inside","C","E","A"]]},
+    {"name":"灯亮之前","start":"CBDEFA","rules":[["inside","F","A","D"],["near","C","D","F"],["at","E",2],["mirror","A","C"],["either","C","A","B"]]}
+  ];
+  if(typeof module==='object'&&module.exports)module.exports=levels;else root.CurtainLevels=levels;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const levels=typeof module==='object'&&module.exports?require('./levels.js'):root.CurtainLevels;
+  const names={A:'朗读',B:'笛声',C:'鼓点',D:'合唱',E:'魔术',F:'纸鸢'};
+  const actors=Object.keys(names).join('');
+  const check=(ok,reason)=>{if(!ok)throw Error(reason);};
+  function evaluate(row,rule){
+    const [kind,a,b,c]=rule;
+    const x=row.indexOf(a)+1,y=row.indexOf(b)+1,z=row.indexOf(c)+1;
+    const ab=Math.abs(x-y),ac=Math.abs(x-z);
+    switch(kind){
+      case 'at':return x===b;
+      case 'before':return x<y;
+      case 'next':return y-x===1;
+      case 'adj':return ab===1;
+      case 'apart':return ab>1;
+      case 'skip':return ab===2;
+      case 'inside':return Math.min(y,z)<x&&x<Math.max(y,z);
+      case 'near':return ab<ac;
+      case 'either':return Number(ab===1)+Number(ac===1)===1;
+      case 'mirror':return x+y===row.length+1;
+      default:throw Error('未知排演条件');
+    }
+  }
+  function describe(row,rule){
+    const [kind,a,b,c]=rule,[A,B,C]=[a,b,c].map(k=>names[k]);
+    const cast=rule.slice(1).filter(x=>typeof x==='string');
+    const [x,y,z]=cast.map(k=>row.indexOf(k)+1);
+    const ab=Math.abs(x-y),ac=Math.abs(x-z),first=Math.min(x,y),last=Math.max(x,y);
+    const ok=evaluate(row,rule);
+    let task,reason;
+    switch(kind){
+      case 'at':task=A+'排在第 '+b+' 位';break;
+      case 'before':task=A+'早于'+B;reason=ok?'先后正确':B+'在前';break;
+      case 'next':
+        task=B+'紧跟'+A;
+        reason=y<x?B+'排在'+A+'前面，顺序反了':
+          ok?'方向正确，连续登场':'中间有'+[...row.slice(x,y-1)].map(k=>names[k]).join('、');
+        break;
+      case 'adj':task=A+'和'+B+'相邻';reason=ok?'两项相邻':'中间隔了 '+(last-first-1)+' 项';break;
+      case 'apart':task=A+'和'+B+'不相邻';reason=ok?'已隔开':'两项挨在一起';break;
+      case 'skip':task=A+'和'+B+'正好隔一项';reason='中间隔了 '+(ab-1)+' 项';break;
+      case 'inside':task=A+'在'+B+'与'+C+'之间';reason=ok?'位于两者之间':A+(x<y?'在两者之前':'在两者之后');break;
+      case 'near':task=A+'离'+B+'比离'+C+'更近';reason='位置距离分别为 '+ab+' 和 '+ac+(ab===ac?'，两边一样远':'');break;
+      case 'either':task=A+'与'+B+'、'+C+'中恰好一项相邻';
+        reason=ok?'紧邻'+(ab===1?B:C):ab===1?'两项都相邻':'两项都不相邻';break;
+      case 'mirror':task=A+'和'+B+'的位置左右对称';
+        reason='位置相加为 '+(x+y)+'，应为 '+(row.length+1);break;
+    }
+    const where=cast.map(k=>names[k]+'第 '+(row.indexOf(k)+1)+' 位').join('，');
+    return {task,reason:(reason?reason+'。':'')+where,ok,cast};
+  }
+  function valid(row,n){
+    return typeof row==='string'&&row.length===n&&[...row].sort().join('')===actors.slice(0,n);
+  }
+  function move(row,who,index){
+    check(typeof who==='string'&&who.length===1&&row.includes(who),'没有选中有效节目');
+    check(Number.isInteger(index)&&index>=0&&index<row.length,'请选择有效位置');
+    const rest=row.replace(who,'');
+    return rest.slice(0,index)+who+rest.slice(index);
+  }
+  const solved=(level,row)=>level.rules.every(r=>evaluate(row,r));
+  function solution(level){
+    const search=(prefix,rest)=>{
+      if(!rest)return solved(level,prefix)?prefix:null;
+      for(const ch of rest){
+        const found=search(prefix+ch,rest.replace(ch,''));
+        if(found)return found;
+      }
+      return null;
+    };
+    return search('',level.start);
+  }
+  // The acts left untouched retain their relative order. Keep a longest
+  // increasing subsequence of target positions and insert all other acts.
+  function distance(row,target){
+    const seq=[...row].map(k=>target.indexOf(k)),lengths=[];
+    for(const [i,p] of seq.entries()){
+      let n=1;
+      for(let j=0;j<i;j++)if(seq[j]<p)n=Math.max(n,1+lengths[j]);
+      lengths.push(n);
+    }
+    return seq.length-Math.max(...lengths);
+  }
+  function hint(level,row){
+    const target=solution(level);
+    check(target,'题目没有解');
+    const dist=distance(row,target);
+    if(!dist)return null;
+    let best;
+    for(const who of row)for(let to=0;to<row.length;to++){
+      const after=move(row,who,to);
+      if(distance(after,target)!==dist-1)continue;
+      const issues=level.rules.filter(r=>!evaluate(after,r)).length;
+      const weight=issues*100+(target[to]===who?0:10)+Math.abs(row.indexOf(who)-to);
+      if(!best||weight<best.weight)best={who,to,after,weight};
+    }
+    return best;
+  }
+  function changes(level,from,to){
+    const fixed=[],added=[];
+    for(const [i,r] of level.rules.entries()){
+      const before=evaluate(from,r),after=evaluate(to,r);
+      if(!before&&after)fixed.push(i+1);
+      if(before&&!after)added.push(i+1);
+    }
+    return {fixed,added};
+  }
+  const start=()=>({current:0,levels:levels.map(l=>({row:l.start,done:false,past:[],future:[]}))});
+  const limit=30;
+  function replace(state,row){
+    const round=state.levels[state.current],level=levels[state.current];
+    check(valid(row,level.start.length),'节目不完整或有重复');
+    if(row===round.row)return false;
+    round.past.push(round.row);
+    if(round.past.length>limit)round.past.shift();
+    round.row=row;round.future=[];round.done||=solved(level,row);
+    return true;
+  }
+  function history(state,forward){
+    const round=state.levels[state.current];
+    const [from,to]=forward?[round.future,round.past]:[round.past,round.future];
+    if(!from.length)return false;
+    to.push(round.row);round.row=from.pop();
+    return true;
+  }
+  function save(state){
+    return JSON.stringify({format:'curtainline-1',current:state.current,levels:state.levels});
+  }
+  function load(text){
+    check(typeof text==='string'&&text.length<=32768,'进度内容过长');
+    let doc;
+    try{doc=JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw Error('无法读取进度内容');}
+    check(doc?.format==='curtainline-1'&&Number.isInteger(doc.current)&&doc.current>=0&&doc.current<levels.length&&
+      Array.isArray(doc.levels)&&doc.levels.length===levels.length,'进度不适用于此版本');
+    const rounds=doc.levels.map((r,i)=>{
+      const level=levels[i],n=level.start.length;
+      check(r&&typeof r.done==='boolean'&&Array.isArray(r.past)&&Array.isArray(r.future)&&
+        r.past.length+r.future.length<=limit,'撤回信息不完整');
+      for(const row of [r.row,...r.past,...r.future])
+        check(valid(row,n)&&(r.done||!solved(level,row)),'进度中有无效的节目顺序或完成标记');
+      return {row:r.row,done:r.done,past:r.past,future:r.future};
+    });
+    return {current:doc.current,levels:rounds};
+  }
+  const api={names,levels,evaluate,describe,move,solved,valid,solution,distance,hint,changes,start,replace,history,save,load};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.Curtain=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const ns='http://www.w3.org/2000/svg';
+  // All shapes are local artwork. Only these six fixed drawings become icons.
+  const sets={
+    A:['#af4638','#ffd7ab',[
+      ['M6 18 Q20 13 32 22 Q43 13 58 18 V49 Q44 44 32 52 Q20 44 6 49 Z',1],
+      ['M10 13 Q21 11 32 19 Q44 11 54 13 V43 Q44 41 32 48 Q20 41 10 43 Z',0],
+      ['M32 19V48 M15 22l11 3 M15 28l11 3 M15 34l8 2 M38 25l10-3 M38 31l10-3 M38 37l7-2']]],
+    B:['#326a65','#b8e4d5',[
+      ['M8 45 50 8 Q56 6 57 14L14 52 Q6 53 8 45Z',1],
+      ['M14 41l6 5 M45 14l6 5 M27 30l2 2 M33 25l2 2 M39 20l2 2 M14 50Q20 61 32 48'],
+      ['M31 47 38 43 45 53 37 56 Z',0]]],
+    C:['#9f3e55','#f6bcc3',[
+      ['M10 27 Q32 15 54 27V48 Q32 60 10 48Z',1],
+      ['M10 27 Q32 15 54 27 Q32 40 10 27Z',0],
+      ['M11 30l9 21 12-16 11 17 10-22 M16 8l22 15 M50 7 28 23 M14 8l2 1 M52 6l-2 1']]],
+    D:['#394f8c','#c3d8fa',[
+      ['M6 32 Q18 31 32 39 Q45 31 58 32 V49 L32 56 6 49 Z',1],
+      ['M32 39V55 M12 39l13 5 M39 44l13-5 M27 24V10l17-4v15 M27 15l17-4'],
+      ['M27 23a5 4 0 1 1-10 0a5 4 0 1 1 10 0 M44 20a5 4 0 1 1-10 0a5 4 0 1 1 10 0',2]]],
+    E:['#663e8d','#dcd0ee',[
+      ['M14 26 L19 48Q33 56 45 48L50 26Z',1],
+      ['M6 26 C6 16 58 16 58 26S6 36 6 26Z',0],
+      ['M18 41q14 6 28 0 M34 21 51 4 M42 9l4 4 M15 4v12M9 10h12 M26 14v9M22 18h8']]],
+    F:['#986013','#ffdc8e',[
+      ['M16 13 44 7 54 31 23 44 Z',1],
+      ['M16 13l38 18 M44 7 23 44Q10 44 11 52T29 55'],
+      ['M28 49l10 7-10 4Z',0]]]
+  };
+  function icon(letter){
+    const [ink,tint,paths]=sets[letter],svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    svg.setAttribute('stroke',ink);svg.setAttribute('stroke-width','2.6');
+    svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+    for(const [d,fill] of paths){
+      const p=document.createElementNS(ns,'path');p.setAttribute('d',d);
+      p.setAttribute('fill',['#fff9eb',tint,ink][fill]||'none');svg.append(p);
+    }
+    return svg;
+  }
+  root.CurtainArt={icon};
+})(globalThis);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const C=Curtain,{levels,names}=C,storageKey='phonru-curtainline-v1';
+  const $=id=>document.getElementById(id),put=(id,t)=>{$(id).textContent=t;},on=(id,f)=>$(id).addEventListener('click',f);
+  function el(tag,text='',cls=''){
+    const x=document.createElement(tag);x.textContent=text;x.className=cls;return x;
+  }
+  function button(text,f,cls=''){
+    const b=el('button',text,cls);b.type='button';b.addEventListener('click',f);return b;
+  }
+  const chapters=['初次登台','幕间换景','今夜压轴'];
+  const two=n=>String(n).padStart(2,'0');
+  let state=C.start(),picked=null,tip=null,lastIssue=-1,ticket=0,auto=true,observed=null;
+  const level=()=>levels[state.current],round=()=>state.levels[state.current];
+  const passed=()=>C.solved(level(),round().row);
+  const slot=k=>$('slots').querySelector('[data-cast="'+k+'"]');
+  function storageMessage(s){
+    put('storage',s);put('saveInfo',s);
+    $('storageWarning').hidden=auto;put('storageWarning',auto?'':s);
+    put('progress',auto?'保存进度':'请下载进度');
+  }
+  function currentCopy(){
+    if(localStorage.getItem(storageKey)===observed)return true;
+    auto=false;
+    storageMessage('其他窗口更新了进度，已暂停本页自动保存。请先下载本页进度，再刷新查看新记录。');
+    return false;
+  }
+  window.addEventListener('storage',event=>{
+    if(auto&&(event.key===storageKey||event.key===null)){
+      try{currentCopy();}catch{auto=false;storageMessage('无法检查本机进度。本次请用文件保存。');}
+    }
+  });
+  function persist(){
+    if(!auto)return;
+    try{
+      if(!currentCopy())return;
+      const raw=C.save(state);
+      localStorage.setItem(storageKey,raw);observed=raw;
+      storageMessage('进度保存在当前浏览器。换设备前请下载。');
+    }catch{
+      auto=false;storageMessage('浏览器未能保存。离开前请下载进度。');
+    }
+  }
+  function recover(){
+    try{
+      const previous=localStorage.getItem(storageKey);
+      if(previous!==null)state=C.load(previous);
+      observed=previous;
+      storageMessage('进度在当前浏览器保存。换设备前请下载。');
+    }catch{
+      auto=false;
+      storageMessage('无法读取本机进度，未覆盖原记录。本次请用文件保存。');
+    }
+  }
+  function announce(message){
+    put('lastMove',message);
+  }
+  function clearHelp(){
+    tip=null;$('advice').hidden=true;put('adviceText','');
+  }
+  function schedule(){
+    const n=state.current,chapter=Math.floor(n/6);
+    put('actName','第'+['一','二','三'][chapter]+'幕　·　'+chapters[chapter]+'　/　第 '+two(n+1)+' 场');
+    put('title',level().name);
+    const tickets=$('tickets');tickets.replaceChildren();
+    for(let i=chapter*6;i<chapter*6+6;i++){
+      const done=state.levels[i].done,b=button(two(i+1),()=>go(i),done?'done':'');
+      b.setAttribute('aria-label','第 '+(i+1)+' 场，'+levels[i].name+(done?'，已通过':''));
+      b.setAttribute('aria-current',String(i===n));tickets.append(b);
+    }
+    $('clear').hidden=!passed();
+    if(passed()){
+      const complete=state.levels.every(r=>r.done);
+      put('cleared',complete?'十八场都排好了！':'好戏开场！');
+      put('ending',complete?'整晚的节目都可随时重演。':'所有手记都已符合。想再看一遍，可以留在这一场。');
+      put('nextLevel',complete?'回看节目单':n===levels.length-1?'找一场未完成的':'下一场 →');
+    }
+  }
+  function cast(focus){
+    const row=round().row;
+    $('slots').replaceChildren();
+    $('tip').classList.toggle('moving',!!picked);
+    put('tip',picked?'已拿起'+names[picked]+'，选最终位置。再点原位可取消。':
+      passed()?'顺序已排好。要再试一次，可点「本场重排」。':'先选一个节目，再选它要去的位置。其余节目顺移。');
+    [...row].forEach((k,i)=>{
+      const selected=picked===k;
+      const label=selected?'取消':picked?'放这里':'移位';
+      const b=button('',()=>choose(k,i),'slot'+(picked&&!selected?' insert':''));
+      b.dataset.cast=k;
+      const place=el('span','','place');
+      place.append(el('b',two(i+1)));
+      b.append(place,CurtainArt.icon(k),el('strong',names[k]),el('span',label,'action'));
+      b.setAttribute('aria-pressed',String(selected));
+      b.setAttribute('aria-label','第 '+(i+1)+' 位，'+names[k]+'。'+(selected?'取消移动':
+        picked?'把'+names[picked]+'放到第 '+(i+1)+' 位':'选择移位'));
+      b.addEventListener('keydown',event=>{
+        const goTo={ArrowDown:Math.min(row.length-1,i+1),ArrowUp:Math.max(0,i-1),Home:0,End:row.length-1}[event.key];
+        if(typeof goTo==='number'){event.preventDefault();slot(row[goTo]).focus();}
+      });
+      $('slots').append(b);
+    });
+    if(focus)slot(focus)?.focus();
+  }
+  function conditions(){
+    const box=$('conditions');box.replaceChildren();lastIssue=-1;
+    level().rules.forEach((rule,i)=>{
+      const d=C.describe(round().row,rule);
+      const item=el('article','','clue '+(d.ok?'ok':'issue'));item.tabIndex=-1;item.dataset.id=i;
+      item.setAttribute('aria-label','条件 '+(i+1)+'，'+(d.ok?'符合':'待调整')+'，'+d.task+'。'+d.reason);
+      const title=el('div','','line');
+      title.append(el('span',d.ok?'✓ 符合':'! 待调整','badge'),el('h3',(i+1)+' · '+d.task));
+      item.append(title,el('p',d.reason));
+      for(const k of d.cast){
+        const btn=button('↗ '+names[k],()=>{slot(k).focus();});
+        btn.setAttribute('aria-label','定位'+names[k]+'，第 '+(round().row.indexOf(k)+1)+' 位');
+        item.append(btn);
+      }
+      box.append(item);
+    });
+    $('find').disabled=passed();
+  }
+  function render(focus){
+    picked=null;clearHelp();schedule();cast(focus);conditions();
+    $('undo').disabled=!round().past.length;$('redo').disabled=!round().future.length;
+    $('reset').disabled=round().row===level().start;
+    $('hint').disabled=passed();
+  }
+  function after(from,desc,focus){
+    const {fixed,added}=C.changes(level(),from,round().row);
+    const parts=[desc];
+    if(fixed.length)parts.push('新符合第 '+fixed.join('、')+' 条。');
+    if(added.length)parts.push('新增待调整第 '+added.join('、')+' 条。');
+    if(!fixed.length&&!added.length)parts.push('各条状态未变。');
+    if(passed())parts.push('全部符合，好戏开场！');
+    persist();render(focus);announce(parts.join(' '));
+    if(focus)slot(focus)?.scrollIntoView({block:'nearest'});
+  }
+  function cancel(){
+    const k=picked;picked=null;cast(k);announce('已取消，顺序未变。');
+  }
+  function choose(k,i){
+    if(!picked){picked=k;cast(k);announce('已拿起'+names[k]+'。请选择最终位置。');return;}
+    if(picked===k)return cancel();
+    const old=round().row,who=picked;
+    C.replace(state,C.move(old,who,i));
+    after(old,'把'+names[who]+'从第 '+(old.indexOf(who)+1)+' 位移到第 '+(i+1)+' 位。',who);
+  }
+  function go(i){
+    state.current=i;persist();render();announce('第 '+(i+1)+' 场，'+level().name+'。');
+    $('marquee').focus();$('marquee').scrollIntoView({block:'start'});
+  }
+  on('find',()=>{
+    const q=[...$('conditions').querySelectorAll('.clue.issue')];
+    const target=q.find(x=>Number(x.dataset.id)>lastIssue)||q[0];
+    if(target){lastIssue=Number(target.dataset.id);target.focus();}
+  });
+  on('reset',()=>{
+    const old=round().row;
+    if(C.replace(state,level().start))after(old,'本场已重排，可撤回。',round().row[0]);
+  });
+  for(const key of ['undo','redo'])on(key,()=>{
+    const old=round().row;
+    if(C.history(state,key==='redo'))after(old,key==='undo'?'已撤回。':'已重做。',round().row[0]);
+  });
+  on('hint',()=>{
+    if(passed())return;
+    if(picked)cancel();
+    tip=C.hint(level(),round().row);
+    $('advice').hidden=false;$('reveal').hidden=false;
+    put('adviceText','可以先想想怎样移动「'+names[tip.who]+'」。不必急着修第一条。');
+    $('reveal').focus();announce($('adviceText').textContent);
+  });
+  on('reveal',()=>{
+    if(!tip)return;
+    put('adviceText','试着把「'+names[tip.who]+'」放到第 '+(tip.to+1)+' 位。');
+    $('reveal').hidden=true;$('hideHint').focus();announce($('adviceText').textContent);
+  });
+  on('hideHint',()=>{clearHelp();$('hint').focus();});
+  function showList(){
+    const box=$('chapters');box.replaceChildren();
+    chapters.forEach((name,n)=>{
+      box.append(el('h3',name));const list=el('div','','choiceList');
+      for(let i=n*6;i<(n+1)*6;i++){
+        const b=button('',()=>{$('selector').close();go(i);});
+        b.dataset.level=i;b.setAttribute('aria-current',String(state.current===i));
+        b.append(el('span',two(i+1)+'　'+levels[i].name),el('small',state.levels[i].done?'✓ 已通过':''));
+        list.append(b);
+      }
+      box.append(list);
+    });
+    $('selector').showModal();box.querySelector('[aria-current=true]').focus();
+  }
+  on('showList',showList);
+  on('nextLevel',()=>{
+    if(state.levels.every(r=>r.done))return showList();
+    go(state.current===levels.length-1?state.levels.findIndex(r=>!r.done):state.current+1);
+  });
+  on('help',()=>$('guide').showModal());
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&picked&&!document.querySelector('dialog[open]')){e.preventDefault();cancel();}
+  });
+  function busy(value){
+    for(const k of ['restore','replace','download'])$(k).disabled=value;
+  }
+  function dismiss(d){
+    if(d.id==='fileDialog'){++ticket;busy(false);$('file').value='';$('replace').checked=false;}
+    d.close();
+  }
+  for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>dismiss(b.closest('dialog')));
+  for(const d of document.querySelectorAll('dialog'))d.addEventListener('cancel',e=>{e.preventDefault();dismiss(d);});
+  on('progress',()=>{
+    put('fileNote','');$('replace').checked=false;$('fileDialog').showModal();
+  });
+  on('download',()=>{
+    const url=URL.createObjectURL(new Blob([C.save(state)],{type:'application/json'}));
+    const link=el('a');link.href=url;link.download='幕序-排演进度.json';
+    try{document.body.append(link);link.click();put('fileNote','已发起下载，请核对文件。');}
+    finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  });
+  on('restore',()=>{
+    if(!$('replace').checked)return put('fileNote','请先确认替换当前进度。');
+    $('file').click();
+  });
+  $('file').addEventListener('change',async()=>{
+    const file=$('file').files[0];$('file').value='';
+    if(!file||!$('replace').checked||!$('fileDialog').open)return;
+    const id=++ticket;put('fileNote','正在检查进度…');
+    $('fileDialog').querySelector('[data-close]').focus();busy(true);
+    try{
+      if(file.size>32768)throw Error('文件超过 32 KiB');
+      const bytes=await file.arrayBuffer();
+      if(id!==ticket||!$('fileDialog').open)return;
+      const restored=C.load(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+      state=restored;dismiss($('fileDialog'));go(state.current);
+      announce('已恢复第 '+(state.current+1)+' 场。');
+    }catch(err){
+      if(id===ticket){$('replace').checked=false;put('fileNote','进度未替换。'+err.message);}
+    }finally{if(id===ticket)busy(false);}
+  });
+  recover();render();
+})();
+
+</script>
+</body></html>
+<!--
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 phonru
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->

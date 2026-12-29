@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>幕序 · 小剧场的排演夜</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="levels.js"></script>
+<script defer src="play.js"></script>
+<script defer src="art.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap between">
+<div class="brand"><svg width="39" height="32" viewBox="0 0 39 32" aria-hidden="true"><path fill="currentColor" d="M1 6h37v6a4 4 0 0 0 0 8v6H1v-6a4 4 0 0 0 0-8Z"/><path fill="#fff4d9" d="m15 8 2 5 6 1-4 4 .5 5-4.5-3-5 3 1-5-4-4 6-1Z"/><path d="M27 8v16" fill="none" stroke="#fff4d9" stroke-dasharray="2 2" stroke-width="2"/></svg><b>幕序</b><span>小剧场的排演夜</span></div>
+<nav><button class="bare" id="help">怎么玩</button><button class="bare" id="progress">保存进度</button><button id="showList">选关</button></nav>
+</div></header>
+<main class="wrap">
+<p id="storageWarning" role="alert" hidden></p>
+<section id="marquee" aria-labelledby="title" tabindex="-1">
+<svg class="set" viewBox="0 0 1100 174" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="depth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#281932"/><stop offset="1" stop-color="#503044"/></linearGradient>
+<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc17e" stop-opacity=".25"/><stop offset="1" stop-color="#fed687" stop-opacity="0"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#591c32"/><stop offset=".3" stop-color="#b6474e"/><stop offset=".48" stop-color="#752138"/><stop offset=".76" stop-color="#982b3e"/><stop offset="1" stop-color="#51172d"/></linearGradient>
+<g id="wing">
+<path fill="url(#cloth)" d="M0 0H247Q157 91 65 95Q114 130 106 178H0Z"/>
+<path d="M174 0Q131 60 58 94M93 0Q100 41 49 96M35 0Q58 65 24 102M50 99Q76 135 69 174M29 105Q50 152 38 174" stroke="#51182d" stroke-opacity=".6" stroke-width="8" fill="none"/>
+<path fill="none" stroke="#e0a763" stroke-width="2.4" d="M0 105 L65 95Q168 83 245 0M65 95Q109 131 106 174"/>
+<path fill="#e6b162" d="M0 97 64 87l4 10L0 107zM54 98l7 1-1 26 6 12H50l5-12z"/>
+</g>
+</defs>
+<path fill="url(#depth)" d="M0 0H1100V174H0z"/>
+<path fill="url(#light)" d="M225 0h66l270 174H288ZM810 0h66L815 174H534Z"/>
+<path stroke="#b48b68" fill="none" opacity=".6" d="M0-60Q235 84 405-2Q550 38 695-2Q862 84 1100-60"/>
+<use href="#wing"/><use href="#wing" transform="translate(1100 0) scale(-1 1)"/>
+<g stroke="#f0be72" opacity=".85" fill="#f0be72">
+<path d="M248 28v27m0 0 3 8 7 2-7 2-3 8-3-8-7-2 7-2z M345 18v64m0 0 2 6 5 1-5 2-2 5-2-5-5-2 5-1z"/>
+<path d="M852 28v27m0 0 3 8 7 2-7 2-3 8-3-8-7-2 7-2z M755 18v64m0 0 2 6 5 1-5 2-2 5-2-5-5-2 5-1z"/>
+</g></svg>
+<div class="caption"><p id="actName"></p><h1 id="title"></h1><div id="tickets" aria-label="本幕各场"></div></div>
+</section>
+<section id="clear" hidden aria-labelledby="cleared">
+<div><h2 id="cleared">好戏开场！</h2><p id="ending"></p></div>
+<div class="line"><button id="nextLevel" class="strong">下一场 →</button></div>
+</section>
+<div class="stage">
+<section class="card lineUp" aria-label="节目顺序">
+<div class="between"><h2>出场顺序</h2><button id="reset" class="link">本场重排</button></div>
+<p id="tip"></p>
+<div id="slots"></div>
+<div class="tools">
+<button id="undo">↶ 撤回</button><button id="redo">↷ 重做</button><button id="hint" class="soft">要个提示</button>
+</div>
+<div id="advice" hidden><p id="adviceText"></p><button id="reveal" aria-describedby="adviceText" class="link">再看落点</button><button id="hideHint" class="link">收起</button></div>
+<div id="lastMove" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
+<section class="card book" aria-label="排演条件">
+<div class="between"><h2>导演手记</h2><button id="find" class="link">下一处待调整 ↓</button></div>
+<p class="note">让每条手记都符合。点节目名，回到它的位置。</p>
+<div id="conditions"></div>
+</section>
+</div>
+<footer class="between"><span id="storage"></span><span>幕序 1.0.0</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="helpTitle">
+<div class="between"><h2 id="helpTitle">排好顺序，就能开场</h2><button data-close>关闭</button></div>
+<p>没有计时，也没有操作次数限制。导演写的每条条件都要满足。第一场试着点「朗读」，再点「第 1 位」。其他节目会依次让开。</p>
+<h3>想挪谁都可以</h3>
+<p>选中节目后，按最终位置落下。再点原位或按 Esc 取消。可以撤回、重做和重排本场。每场保留最近 30 次修改。通关后不会自动换场，已通过的标记会保留。</p>
+<h3>怎样读手记</h3>
+<p>「紧跟」要在后一位且中间没有节目。「相邻」不分前后。「在两者之间」允许中间还有别的节目。「位置对称」表示一个离开头多远，另一个就离结尾多远。两项的位置差相同，不能说其中一项更近。</p>
+<p>暂时打破已经符合的条件也可以。有些题就得先这样走。想要建议时，先看要移动的节目，再按需展开位置，提示不会替你移动。</p>
+<h3>键盘操作</h3>
+<p>用 Tab 和 Shift + Tab 依次移动焦点，用 Enter 或空格操作。焦点在节目上时，可用上、下、Home 或 End 找位置。在手记上按「下一处待调整」可依次寻找没满足的条件，条件下面的节目按钮只负责定位。</p>
+</dialog>
+<dialog id="selector" aria-labelledby="selectTitle">
+<div class="between"><h2 id="selectTitle">今晚的节目单</h2><button data-close>关闭</button></div>
+<p>任选一场，离开时的节目顺序会为你保留。</p>
+<div id="chapters"></div>
+</dialog>
+<dialog id="fileDialog" aria-labelledby="fileTitle">
+<div class="between"><h2 id="fileTitle">排演进度</h2><button data-close>关闭</button></div>
+<p id="saveInfo"></p>
+<p>文件含每一场的顺序、通过标记和撤回记录。换浏览器或移动游戏文件前，下载一份进度并确认已经保存。</p>
+<button class="strong" id="download">下载进度</button>
+<label class="confirm"><input type="checkbox" id="replace">同意整份替换本机当前排演进度</label>
+<button id="restore">打开进度文件</button>
+<input id="file" type="file" hidden accept=".json">
+<p id="fileNote" role="status"></p>
+</dialog>
+</body></html>
